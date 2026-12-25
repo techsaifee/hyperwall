@@ -17,7 +17,24 @@ Smooth GPU-accelerated GLSL transition animations originating right from your to
 
 ---
 
-## Preview
+## Live Demo
+
+<p align="center">
+  <img src="assets/demo.gif" alt="HyperWall live transition demo on GNOME Shell 51" width="100%" />
+</p>
+
+<p align="center">
+  <em>Recorded live on Fedora 45 / GNOME Shell 51 (Wayland) • <a href="assets/demo.mp4">Watch / download full 45s HD demo video (MP4)</a></em>
+</p>
+
+---
+
+## Screenshots
+
+### Top-Panel Menus
+| Main Menu | Transition Styles | Online Genres | Online Sources |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/menu-main.png" alt="HyperWall Main Menu" width="220" /> | <img src="assets/menu-transitions.png" alt="Transition Style Submenu" width="200" /> | <img src="assets/menu-genres.png" alt="Online Genre Submenu" width="200" /> | <img src="assets/menu-sources.png" alt="Online Source Submenu" width="200" /> |
 
 ### Desktop Screenshot (Fedora 45 / GNOME Shell 51)
 <p align="center">
