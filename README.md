@@ -78,12 +78,10 @@ On **Hyprland** (and other `wlr-layer-shell` compositors), daemons like `swww` /
   - Supports `.jpg`, `.jpeg`, `.png`, `.webp`, `.jxl`, `.avif`, and `.bmp`
   - Natural filename sorting, Next / Previous / Random cycling, and optional auto-rotate timer (`5` to `1440` minutes)
 
-- **Random High-Quality Online Wallpapers**
-  - **Wallhaven API v1** *(no key required)* — random SFW `16:9` / `16:10` wallpapers with selectable minimum resolution (`1920x1080`, `2560x1440`, `3840x2160`)
-  - **Bing UHD Daily Archive** *(no key required)* — crisp `3840x2160` (`_UHD.jpg`) landscape photography
-  - **Unsplash API** *(optional free key in Preferences)* — high-res landscape photography filtered by genre/keyword (`unsplash.com/developers`)
-  - **Pexels API** *(optional free key in Preferences)* — Full HD to 4K+ landscape photography filtered by genre/keyword (`pexels.com/api`)
-  - **Auto Mode** — mixes all enabled sources (skips Unsplash/Pexels automatically when keys are left blank), prioritizes genre-capable sources when a genre is selected, and falls back gracefully on failure
+- **Random High-Quality Online Wallpapers (No API Key Required)**
+  - **Wallhaven API v1** — random SFW `16:9` / `16:10` wallpapers with selectable minimum resolution (`1920x1080`, `2560x1440`, `3840x2160`)
+  - **Bing UHD Daily Archive** — crisp `3840x2160` (`_UHD.jpg`) landscape photography
+  - **Auto Mode** — mixes both sources, prioritizes Wallhaven when a specific genre is active, and automatically falls back if a source fails
   - **Atomic downloads & validation** — streams to a `.part` temp file, validates PNG/JPEG/WebP magic bytes, avoids duplicate downloads, and optionally saves online wallpapers straight into your local folder
 
 - **12 Online Genres**
@@ -98,7 +96,7 @@ On **Hyprland** (and other `wlr-layer-shell` compositors), daemons like `swww` /
 - **Libadwaita Preferences Window**
   - Custom folder path & native GTK4 folder picker
   - Animation style, duration (`250–2500 ms`), and edge softness/feather (`0.005–0.2`)
-  - Online source, preferred genre, minimum resolution, custom search keyword, optional **Unsplash** / **Pexels** API keys (masked password fields, stored locally only), save-locally toggle, and auto-rotation interval
+  - Online source, preferred genre, minimum resolution, custom Wallhaven search keyword, save-locally toggle, and auto-rotation interval
 
 - **Multi-Monitor Support**
   - Animates across every connected monitor simultaneously, originating smoothly from the top-panel button position
@@ -179,7 +177,7 @@ hyperwall/
 ├── extension.js             # Top-panel indicator, menu, middle-click & auto-rotate timer
 ├── transitionEffect.js      # GPU GLSL shader transitions (Cogl.Pipeline / Clutter.PipelineNode)
 ├── wallpaperManager.js      # Local folder scanner, sorting, atomic GSettings wallpaper setter
-├── onlineRepo.js            # Async Soup 3.0 downloader for Wallhaven, Bing UHD, Unsplash & Pexels
+├── onlineRepo.js            # Async Soup 3.0 downloader for Wallhaven & Bing UHD
 ├── genres.js                # Shared online genre definitions
 ├── prefs.js                 # Libadwaita / GTK4 preferences window
 ├── stylesheet.css           # Minimal menu status styles

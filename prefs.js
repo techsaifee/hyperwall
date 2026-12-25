@@ -17,11 +17,9 @@ const STYLE_OPTIONS = [
 ];
 
 const SOURCE_OPTIONS = [
-    ['auto', 'Auto (All Enabled Sources)'],
+    ['auto', 'Auto (Wallhaven + Bing UHD)'],
     ['wallhaven', 'Wallhaven (HD/4K)'],
     ['bing', 'Bing UHD Daily'],
-    ['unsplash', 'Unsplash (HD/4K — requires free API key)'],
-    ['pexels', 'Pexels (HD/4K — requires free API key)'],
 ];
 
 const MIN_RES_OPTIONS = [
@@ -206,30 +204,5 @@ export default class HyperWallPreferences extends ExtensionPreferences {
         });
         settings.bind('save-online-wallpapers', saveRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         onlineGroup.add(saveRow);
-
-        // Optional API keys group
-        const keysGroup = new Adw.PreferencesGroup({
-            title: 'Optional API Keys (Unsplash & Pexels)',
-            description: 'Stored locally only. Leave blank to keep using Wallhaven & Bing UHD without keys.',
-        });
-        page.add(keysGroup);
-
-        const unsplashKeyRow = new Adw.PasswordEntryRow({
-            title: 'Unsplash Access Key (free at unsplash.com/developers)',
-            text: settings.get_string('unsplash-api-key'),
-        });
-        unsplashKeyRow.connect('changed', () => {
-            settings.set_string('unsplash-api-key', unsplashKeyRow.get_text());
-        });
-        keysGroup.add(unsplashKeyRow);
-
-        const pexelsKeyRow = new Adw.PasswordEntryRow({
-            title: 'Pexels API Key (free at pexels.com/api)',
-            text: settings.get_string('pexels-api-key'),
-        });
-        pexelsKeyRow.connect('changed', () => {
-            settings.set_string('pexels-api-key', pexelsKeyRow.get_text());
-        });
-        keysGroup.add(pexelsKeyRow);
     }
 }
