@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.hyperwall" path="/org/gnome/shell/extensions/hyperwall/">
+    <key name="wallpaper-folder" type="s">
+      <default>''</default>
+      <summary>Wallpaper folder path</summary>
+      <description>Directory containing local wallpapers. Empty defaults to ~/Pictures/Wallpapers.</description>
+    </key>
+    <key name="transition-style" type="s">
+      <default>'grow'</default>
+      <summary>Transition animation style</summary>
+      <description>One of: grow, outer, wipe, wave, fade, random.</description>
+    </key>
+    <key name="transition-duration" type="i">
+      <range min="250" max="2500"/>
+      <default>850</default>
+      <summary>Transition duration in milliseconds</summary>
+    </key>
+    <key name="transition-feather" type="d">
+      <range min="0.005" max="0.2"/>
+      <default>0.04</default>
+      <summary>Transition edge softness</summary>
+    </key>
+    <key name="online-source" type="s">
+      <default>'auto'</default>
+      <summary>Online wallpaper repository source</summary>
+      <description>One of: auto, wallhaven, bing.</description>
+    </key>
+    <key name="online-genre" type="s">
+      <default>'any'</default>
+      <summary>Preferred online wallpaper genre</summary>
+      <description>One of: any, nature, minimal, abstract, space, dark, architecture, city, cars, anime, gaming, custom.</description>
+    </key>
+    <key name="online-query" type="s">
+      <default>''</default>
+      <summary>Optional Wallhaven search query</summary>
+      <description>Optional keywords for Wallhaven random wallpapers (e.g. nature, minimal, space).</description>
+    </key>
+    <key name="online-min-resolution" type="s">
+      <default>'1920x1080'</default>
+      <summary>Minimum online wallpaper resolution</summary>
+      <description>Minimum resolution filter for Wallhaven (e.g. 1920x1080, 2560x1440, 3840x2160).</description>
+    </key>
+    <key name="save-online-wallpapers" type="b">
+      <default>true</default>
+      <summary>Save downloaded online wallpapers to the wallpapers folder</summary>
+    </key>
+    <key name="auto-interval-minutes" type="i">
+      <range min="0" max="1440"/>
+      <default>0</default>
+      <summary>Automatic wallpaper rotation interval in minutes (0 disables)</summary>
+    </key>
+    <key name="last-wallpaper-path" type="s">
+      <default>''</default>
+      <summary>Last wallpaper file path applied by HyperWall</summary>
+    </key>
+  </schema>
+</schemalist>

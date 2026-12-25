@@ -1,0 +1,14 @@
+.hyperwall-status-box {
+    spacing: 2px;
+    padding: 2px 0;
+}
+
+.hyperwall-status-title {
+    font-weight: bold;
+    font-size: 1.0em;
+}
+
+.hyperwall-status-subtitle {
+    font-size: 0.85em;
+    opacity: 0.72;
+}

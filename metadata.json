@@ -1,0 +1,14 @@
+{
+  "uuid": "hyperwall@saifee.local",
+  "name": "HyperWall",
+  "description": "Hyprland/swww-style animated wallpaper changer in the GNOME top panel with local folder cycling and random high-quality online wallpapers by genre.",
+  "shell-version": [
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.hyperwall",
+  "url": "https://github.com/techsaifee/hyperwall",
+  "version": 1
+}
