@@ -24,9 +24,11 @@ const STYLE_LABELS = {
 };
 
 const SOURCE_LABELS = {
-    auto: 'Auto (Wallhaven + Bing UHD)',
+    auto: 'Auto (All Enabled Sources)',
     wallhaven: 'Wallhaven (HD/4K)',
     bing: 'Bing UHD Daily',
+    unsplash: 'Unsplash (HD/4K)',
+    pexels: 'Pexels (HD/4K)',
 };
 
 const HyperWallIndicator = GObject.registerClass({
@@ -158,6 +160,13 @@ const HyperWallIndicator = GObject.registerClass({
             item.connect('activate', () => {
                 this._settings.set_string('online-source', key);
                 this._updateCheckmarks();
+                if (key === 'unsplash' && !(this._settings.get_string('unsplash-api-key') || '').trim()) {
+                    Main.notify('HyperWall', 'Add your free Unsplash Access Key in HyperWall Preferences.');
+                    this._extension.openPreferences();
+                } else if (key === 'pexels' && !(this._settings.get_string('pexels-api-key') || '').trim()) {
+                    Main.notify('HyperWall', 'Add your free Pexels API Key in HyperWall Preferences.');
+                    this._extension.openPreferences();
+                }
             });
             this._sourceItems.set(key, item);
             this._sourceSubmenu.menu.addMenuItem(item);

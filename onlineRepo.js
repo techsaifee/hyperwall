@@ -57,12 +57,18 @@ export class OnlineWallpaperRepo {
         }
     }
 
-    _fetchBytes(url, cancellable) {
+    _fetchBytes(url, cancellable, headers = null) {
         return new Promise((resolve, reject) => {
             const msg = Soup.Message.new('GET', url);
             if (!msg) {
                 reject(new Error(`Invalid URL: ${url}`));
                 return;
+            }
+
+            if (headers) {
+                const reqHeaders = msg.get_request_headers();
+                for (const [key, value] of Object.entries(headers))
+                    reqHeaders.append(key, value);
             }
 
             this._session.send_and_read_async(
@@ -91,10 +97,34 @@ export class OnlineWallpaperRepo {
         });
     }
 
-    async _fetchJson(url, cancellable) {
-        const data = await this._fetchBytes(url, cancellable);
+    async _fetchJson(url, cancellable, headers = null) {
+        const data = await this._fetchBytes(url, cancellable, headers);
         const decoder = new TextDecoder('utf-8');
         return JSON.parse(decoder.decode(data));
+    }
+
+    _getEffectiveQuery() {
+        const genreKey = this._settings.get_string('online-genre') || 'any';
+        const genre = getGenreInfo(genreKey);
+        const customQuery = (this._settings.get_string('online-query') || '').trim();
+
+        let query = '';
+        if (genre.key === 'custom')
+            query = customQuery;
+        else if (genre.key === 'anime')
+            query = customQuery ? `anime ${customQuery}` : 'anime';
+        else if (genre.query && customQuery)
+            query = `${genre.query} ${customQuery}`;
+        else
+            query = genre.query || customQuery;
+
+        return { genre, query };
+    }
+
+    _getMinWidth() {
+        const minRes = (this._settings.get_string('online-min-resolution') || '1920x1080').trim();
+        const width = parseInt(minRes.split('x')[0], 10);
+        return Number.isFinite(width) && width >= 1280 ? width : 1920;
     }
 
     async _pickWallhavenCandidate(targetDir, cancellable) {
@@ -184,6 +214,97 @@ export class OnlineWallpaperRepo {
         return pool[Math.floor(Math.random() * pool.length)];
     }
 
+    async _pickUnsplashCandidate(targetDir, cancellable) {
+        const apiKey = (this._settings.get_string('unsplash-api-key') || '').trim();
+        if (!apiKey)
+            throw new Error('Missing Unsplash Access Key — add it in HyperWall Preferences.');
+
+        const { genre, query } = this._getEffectiveQuery();
+        const minWidth = this._getMinWidth();
+        const targetWidth = minWidth >= 3840 ? 3840 : 2560;
+
+        const params = [
+            'orientation=landscape',
+            'content_filter=high',
+            'count=1',
+        ];
+        if (query)
+            params.push(`query=${encodeURIComponent(query)}`);
+
+        const apiUrl = `https://api.unsplash.com/photos/random?${params.join('&')}`;
+        const json = await this._fetchJson(apiUrl, cancellable, {
+            Authorization: `Client-ID ${apiKey}`,
+            'Accept-Version': 'v1',
+        });
+
+        const item = Array.isArray(json) ? json[0] : json;
+        if (!item?.id || !item?.urls)
+            throw new Error(`Unsplash returned no "${genre.label}" wallpapers for the current filter`);
+
+        const downloadUrl = item.urls.raw
+            ? `${item.urls.raw}&w=${targetWidth}&fm=jpg&q=90&fit=max`
+            : (item.urls.full || item.urls.regular);
+        if (!downloadUrl)
+            throw new Error('Unsplash photo had no usable download URL');
+
+        const resText = item.width && item.height ? `${item.width}x${item.height}` : 'HD';
+        const genreTag = genre.key !== 'any' ? ` • ${genre.label}` : '';
+
+        return {
+            url: downloadUrl,
+            filename: sanitizeFilename(`unsplash-${item.id}.jpg`),
+            label: `Unsplash ${resText}${genreTag}`,
+            source: 'unsplash',
+        };
+    }
+
+    async _pickPexelsCandidate(targetDir, cancellable) {
+        const apiKey = (this._settings.get_string('pexels-api-key') || '').trim();
+        if (!apiKey)
+            throw new Error('Missing Pexels API Key — add it in HyperWall Preferences.');
+
+        const { genre, query } = this._getEffectiveQuery();
+        const minWidth = this._getMinWidth();
+
+        let apiUrl;
+        if (query) {
+            const page = Math.floor(Math.random() * 5) + 1;
+            apiUrl = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&orientation=landscape&size=large&per_page=15&page=${page}`;
+        } else {
+            const page = Math.floor(Math.random() * 8) + 1;
+            apiUrl = `https://api.pexels.com/v1/curated?per_page=20&page=${page}`;
+        }
+
+        const json = await this._fetchJson(apiUrl, cancellable, {
+            Authorization: apiKey,
+        });
+        const photos = Array.isArray(json?.photos) ? json.photos : [];
+        if (photos.length === 0)
+            throw new Error(`Pexels returned no "${genre.label}" wallpapers for the current filter`);
+
+        // Strictly prefer landscape high-resolution wallpapers
+        const landscape = photos.filter(p => p?.id && p?.src?.original && p.width > p.height);
+        const hiRes = landscape.filter(p => p.width >= minWidth);
+        const candidates = hiRes.length > 0 ? hiRes : (landscape.length > 0 ? landscape : photos.filter(p => p?.id && p?.src?.original));
+
+        const unseen = candidates.filter(p => {
+            const localPath = GLib.build_filenamev([targetDir, sanitizeFilename(`pexels-${p.id}.jpg`)]);
+            return !Gio.File.new_for_path(localPath).query_exists(null);
+        });
+
+        const pool = unseen.length > 0 ? unseen : candidates;
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        const resText = picked.width && picked.height ? `${picked.width}x${picked.height}` : 'HD';
+        const genreTag = genre.key !== 'any' ? ` • ${genre.label}` : '';
+
+        return {
+            url: picked.src.original,
+            filename: sanitizeFilename(`pexels-${picked.id}.jpg`),
+            label: `Pexels ${resText}${genreTag}`,
+            source: 'pexels',
+        };
+    }
+
     async _downloadCandidate(candidate, targetDir, cancellable) {
         const bytes = await this._fetchBytes(candidate.url, cancellable);
         if (!isValidImagePayload(bytes))
@@ -220,17 +341,42 @@ export class OnlineWallpaperRepo {
         const preferred = this._settings.get_string('online-source') || 'auto';
         const genreKey = this._settings.get_string('online-genre') || 'any';
         const hasSpecificGenre = genreKey !== 'any';
+        const hasUnsplashKey = Boolean((this._settings.get_string('unsplash-api-key') || '').trim());
+        const hasPexelsKey = Boolean((this._settings.get_string('pexels-api-key') || '').trim());
+
+        const genreSources = ['wallhaven'];
+        if (hasUnsplashKey)
+            genreSources.push('unsplash');
+        if (hasPexelsKey)
+            genreSources.push('pexels');
+
+        const shuffle = list => {
+            const copy = [...list];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        };
 
         let order;
         if (preferred === 'wallhaven') {
-            order = ['wallhaven', 'bing'];
+            order = ['wallhaven', ...shuffle(genreSources.filter(s => s !== 'wallhaven')), 'bing'];
         } else if (preferred === 'bing') {
-            order = ['bing', 'wallhaven'];
+            order = ['bing', ...shuffle(genreSources)];
+        } else if (preferred === 'unsplash') {
+            if (!hasUnsplashKey)
+                throw new Error('Add your free Unsplash Access Key in HyperWall Preferences to use Unsplash.');
+            order = ['unsplash', ...shuffle(genreSources.filter(s => s !== 'unsplash')), 'bing'];
+        } else if (preferred === 'pexels') {
+            if (!hasPexelsKey)
+                throw new Error('Add your free Pexels API Key in HyperWall Preferences to use Pexels.');
+            order = ['pexels', ...shuffle(genreSources.filter(s => s !== 'pexels')), 'bing'];
         } else if (hasSpecificGenre) {
-            // Prioritize Wallhaven when a specific genre is chosen (Bing UHD has no genre filter)
-            order = ['wallhaven', 'bing'];
+            // Prioritize genre-capable sources when a specific genre is chosen (Bing UHD has no genre filter)
+            order = [...shuffle(genreSources), 'bing'];
         } else {
-            order = Math.random() < 0.7 ? ['wallhaven', 'bing'] : ['bing', 'wallhaven'];
+            order = shuffle([...genreSources, 'bing']);
         }
 
         const errors = [];
@@ -239,9 +385,15 @@ export class OnlineWallpaperRepo {
                 if (cancellable.is_cancelled())
                     throw new GLib.Error(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED, 'Cancelled');
                 try {
-                    const candidate = source === 'wallhaven'
-                        ? await this._pickWallhavenCandidate(targetDir, cancellable)
-                        : await this._pickBingCandidate(targetDir, cancellable);
+                    let candidate;
+                    if (source === 'wallhaven')
+                        candidate = await this._pickWallhavenCandidate(targetDir, cancellable);
+                    else if (source === 'unsplash')
+                        candidate = await this._pickUnsplashCandidate(targetDir, cancellable);
+                    else if (source === 'pexels')
+                        candidate = await this._pickPexelsCandidate(targetDir, cancellable);
+                    else
+                        candidate = await this._pickBingCandidate(targetDir, cancellable);
                     return await this._downloadCandidate(candidate, targetDir, cancellable);
                 } catch (err) {
                     if (err.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))

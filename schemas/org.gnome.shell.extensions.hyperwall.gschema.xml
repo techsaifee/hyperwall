@@ -24,7 +24,17 @@
     <key name="online-source" type="s">
       <default>'auto'</default>
       <summary>Online wallpaper repository source</summary>
-      <description>One of: auto, wallhaven, bing.</description>
+      <description>One of: auto, wallhaven, bing, unsplash, pexels.</description>
+    </key>
+    <key name="unsplash-api-key" type="s">
+      <default>''</default>
+      <summary>Optional Unsplash Access Key</summary>
+      <description>Free API key from unsplash.com/developers to enable Unsplash HD/4K wallpapers.</description>
+    </key>
+    <key name="pexels-api-key" type="s">
+      <default>''</default>
+      <summary>Optional Pexels API Key</summary>
+      <description>Free API key from pexels.com/api to enable Pexels HD/4K wallpapers.</description>
     </key>
     <key name="online-genre" type="s">
       <default>'any'</default>
